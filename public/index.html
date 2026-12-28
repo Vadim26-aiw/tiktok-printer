@@ -676,6 +676,7 @@ const layer = document.getElementById('effectsLayer');
     bubble.innerHTML = makeAvaHtml(avatar, nickname, 'cb-ava') + '<div class="cb-body"><div class="cb-nick">@' + nickname + '</div><div class="cb-text">' + text + '</div></div>';
     layer.appendChild(bubble);
     setTimeout(function() { bubble.remove(); }, 3200);
+   }
    function handleLikes(nickname, avatar, count) {
     if (!likeStats[nickname]) likeStats[nickname] = { nickname: nickname, avatar: avatar, score: 0 };
     likeStats[nickname].score += count;

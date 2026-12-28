@@ -9,7 +9,38 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
-
+app.get('/icon.png', (req, res) => {
+    const zlib = require('zlib');
+    const w = 512, h = 512;
+    const raw = Buffer.alloc((w * 3 + 1) * h);
+    for (let y = 0; y < h; y++) {
+        raw[y * (w * 3 + 1)] = 0;
+        for (let x = 0; x < w; x++) {
+            const i = y * (w * 3 + 1) + 1 + x * 3;
+            raw[i] = 254; raw[i + 1] = 44; raw[i + 2] = 85;
+        }
+    }
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+    const chunk = (type, data) => {
+        const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+        const body = Buffer.concat([Buffer.from(type), data]);
+        let crc = 0xffffffff;
+        for (const b of body) {
+            crc ^= b;
+            for (let k = 0; k < 8; k++) crc = (crc & 1) ? (0xedb88320 ^ (crc >>> 1)) : (crc >>> 1);
+        }
+        const cBuf = Buffer.alloc(4); cBuf.writeInt32BE((crc ^ 0xffffffff) | 0, 0);
+        return Buffer.concat([len, body, cBuf]);
+    };
+    const png = Buffer.concat([
+        Buffer.from([137,80,78,71,13,10,26,10]),
+        chunk('IHDR', ihdr),
+        chunk('IDAT', zlib.deflateSync(raw)),
+        chunk('IEND', Buffer.alloc(0))
+    ]);
+    res.set('Content-Type', 'image/png').send(png);
+});
 let tiktokConnection = null;
 
 io.on('connection', (socket) => {

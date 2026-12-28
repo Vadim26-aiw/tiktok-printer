@@ -31,26 +31,40 @@ io.on('connection', (socket) => {
             socket.emit('status', { ok: true, msg: 'Connected to @' + cleanUser });
         } catch (err) {
             console.error(err);
-            socket.emit('status', { ok: false, msg: 'Error: ' + (err.message || 'Stream offline') });
+            socket.emit('status', { ok: false, msg: 'Error: Stream offline' });
         }
 
         tiktokConnection.on(WebcastEvent.GIFT, (data) => {
             if (data.giftType === 1 && !data.repeatEnd) return;
 
-            const user = data.user || data;
-            const gift = data.giftDetails  data.gift  data;
+            const user = data.user ? data.user : data;
+            const gift = data.giftDetails ? data.giftDetails : (data.gift ? data.gift : data);
 
-            const nickname = user.nickname  user.uniqueId  data.nickname  data.uniqueId  'Глядач';
+            let nickname = 'Viewer';
+            if (user.nickname) nickname = user.nickname;
+            else if (user.uniqueId) nickname = user.uniqueId;
+            else if (data.nickname) nickname = data.nickname;
+            else if (data.uniqueId) nickname = data.uniqueId;
+
             let avatar = '';
             if (user.profilePicture && Array.isArray(user.profilePicture.url)) {
                 avatar = user.profilePicture.url[0];
-            } else {
-                avatar = user.profilePictureUrl  data.profilePictureUrl  '';
+            } else if (user.profilePictureUrl) {
+                avatar = user.profilePictureUrl;
+            } else if (data.profilePictureUrl) {
+                avatar = data.profilePictureUrl;
             }
 
-            const giftName = gift.giftName  gift.name  data.giftName || 'Подарунок';
-            const diamondsPerGift = gift.diamondCount  data.diamondCount  1;
-            const count = data.repeatCount || 1;
+            let giftName = 'Gift';
+            if (gift.giftName) giftName = gift.giftName;
+            else if (gift.name) giftName = gift.name;
+            else if (data.giftName) giftName = data.giftName;
+
+            let diamondsPerGift = 1;
+            if (gift.diamondCount) diamondsPerGift = gift.diamondCount;
+            else if (data.diamondCount) diamondsPerGift = data.diamondCount;
+
+            const count = data.repeatCount ? data.repeatCount : 1;
             const totalDiamonds = diamondsPerGift * count;
 
             io.emit('print-receipt', {
@@ -68,5 +82,5 @@ io.on('connection', (socket) => {
     });
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT ? process.env.PORT : 3000;
 server.listen(PORT, () => console.log('Server running on port ' + PORT));

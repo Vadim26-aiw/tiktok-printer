@@ -7,6 +7,21 @@
 <script src="/socket.io/socket.io.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+ #musicBtn {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 16px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   body {
     background: radial-gradient(circle at 50% 85%, #4a1c06 0%, #241208 48%, #0d0704 100%);
     color: #fff;
@@ -425,7 +440,8 @@
 </style>
 </head>
 <body>
-
+<audio id="bgMusic" src="/music.mp3" loop preload="auto"></audio>
+<button id="musicBtn" onclick="toggleMusic()">🔇</button>
 <button id="showMenuBtn" onclick="toggleMenu()">⚙️</button>
 
 <div id="controls">
@@ -490,7 +506,21 @@
   const queue = [];
   let isPrinting = false;
   let totalPrinted = 0;
-
+ let musicPlaying = false;
+  function toggleMusic() {
+    const audio = document.getElementById('bgMusic');
+    const btn = document.getElementById('musicBtn');
+    if (musicPlaying) {
+      audio.pause();
+      btn.innerText = '🔇';
+      musicPlaying = false;
+    } else {
+      audio.volume = 0.30;
+      audio.play();
+      btn.innerText = '🎵';
+      musicPlaying = true;
+    }
+  }
   function playPlotterSound() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();

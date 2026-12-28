@@ -1,11 +1,83 @@
-if (socket) {
-    socket.on('status', function(data) {
-      document.getElementById('status').innerText = 'Статус: ' + data.msg;
-    });
-    socket.on('print-receipt', function(data) {
-      queue.push(data);
-      processQueue();
-    });
+.tier-vip { background: linear-gradient(180deg, #fef08a, #facc15); color: #451a03; border-left: 4px solid #b45309; border-right: 4px solid #b45309; border-bottom: 6px dashed #b45309; }
+  .r-title { font-weight: bold; font-size: 13px; border-bottom: 1px dashed rgba(0,0,0,0.35); padding-bottom: 6px; margin-bottom: 10px; }
+  .r-avatar { width: 86px; height: 86px; border-radius: 14px; object-fit: cover; border: 2px solid rgba(0,0,0,0.2); margin: 4px auto 8px; display: block; background: #fe2c55; }
+  .r-avatar-placeholder { width: 86px; height: 86px; border-radius: 14px; border: 2px solid rgba(0,0,0,0.2); margin: 4px auto 8px; display: flex; align-items: center; justify-content: center; background: #fe2c55; color: #fff; font-size: 38px; font-family: sans-serif; font-weight: bold; }
+  .tier-basic .r-avatar, .tier-basic .r-avatar-placeholder { filter: grayscale(100%) contrast(1.25); }
+  .r-nick { font-weight: bold; font-size: 15px; word-break: break-word; margin-bottom: 4px; }
+  .r-gift { font-size: 12px; opacity: 0.85; margin-bottom: 8px; }
+  .r-footer { border-top: 1px dashed rgba(0,0,0,0.35); padding-top: 6px; font-size: 11px; font-weight: bold; }
+  .legend { position: fixed; bottom: 16px; left: 14px; right: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px; display: flex; justify-content: space-around; font-family: sans-serif; font-size: 11px; text-align: center; }
+  .legend b { display: block; font-size: 13px; margin-bottom: 2px; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+</style>
+</head>
+<body>
+<button id="showMenuBtn" onclick="toggleMenu()">⚙️</button>
+<div id="controls">
+  <div class="row">
+    <input type="text" id="usernameInput" placeholder="Нік TikTok (без @)" value="gift_power">
+    <button class="btn-connect" onclick="connectLive()">Підключити</button>
+  </div>
+  <div class="row">
+    <button class="btn-test" onclick="testPrint(1)">Тест Чек</button>
+    <button class="btn-test" onclick="testPrint(20)">Тест ПРО</button>
+    <button class="btn-test" onclick="testPrint(150)">Тест VIP</button>
+    <button class="btn-hide" onclick="toggleMenu()">Сховати</button>
+  </div>
+  <div id="status">Статус: очікування підключення</div>
+</div>
+<div class="header-stats">
+  <div class="counter-badge">НАДРУКОВАНО ФОТО: <span id="totalCounter">0</span></div>
+</div>
+<div class="printer-wrapper">
+  <div class="printer-body">
+    <div class="printer-top-row">
+      <div class="brand-label">GIFT PHOTO PRINTER</div>
+      <div class="led" id="statusLed"></div>
+    </div>
+    <div class="paper-slot"></div>
+  </div>
+  <div class="paper-output-area" id="paperArea"></div>
+</div>
+<div class="legend">
+  <div><b>⚪ 1–9 💎</b>Ч/Б Чек</div>
+  <div><b>🔵 10–99 💎</b>Кольоровий ПРО</div>
+  <div><b>🟡 100+ 💎</b>Золотий VIP</div>
+</div>
+<script>
+  const socket = typeof io !== 'undefined' ? io() : null;
+  const queue = [];
+  let isPrinting = false;
+  let totalPrinted = 0;
+
+  function playPrintSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(220, ctx.currentTime + 0.6);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1.1);
+    } catch (e) {}
+  }
+
+  function toggleMenu() { document.getElementById('controls').classList.toggle('hidden'); }
+
+  function connectLive() {
+    const user = document.getElementById('usernameInput').value;
+    document.getElementById('status').innerText = 'Підключення до TikTok...';
+    if (socket) socket.emit('connect-tiktok', user);
+  }
+
+  if (socket) {
+    socket.on('status', function(data) { document.getElementById('status').innerText = 'Статус: ' + data.msg; });
+    socket.on('print-receipt', function(data) { queue.push(data); processQueue(); });
   }
 
   function testPrint(diamonds) {
@@ -23,61 +95,33 @@ if (socket) {
   function processQueue() {
     if (isPrinting || queue.length === 0) return;
     isPrinting = true;
-
     const item = queue.shift();
     const area = document.getElementById('paperArea');
     const led = document.getElementById('statusLed');
 
     const oldReceipt = area.querySelector('.receipt');
-    if (oldReceipt) {
-      oldReceipt.classList.add('drop');
-      setTimeout(function() { oldReceipt.remove(); }, 700);
-    }
+    if (oldReceipt) { oldReceipt.classList.add('drop'); setTimeout(function() { oldReceipt.remove(); }, 700); }
 
-    let tierClass = 'tier-basic';
-    let headerText = '★ ЧЕК ПОДЯКИ ★';
-    if (item.diamonds >= 100) {
-      tierClass = 'tier-vip';
-      headerText = '👑 VIP ЗОЛОТИЙ ДРУК 👑';
-    } else if (item.diamonds >= 10) {
-      tierClass = 'tier-pro';
-      headerText = '🔥 ПРО КОЛЬОРОВИЙ ДРУК 🔥';
-    }
+    let tierClass = 'tier-basic', headerText = '★ ЧЕК ПОДЯКИ ★';
+    if (item.diamonds >= 100) { tierClass = 'tier-vip'; headerText = '👑 VIP ЗОЛОТИЙ ДРУК 👑'; }
+    else if (item.diamonds >= 10) { tierClass = 'tier-pro'; headerText = '🔥 ПРО КОЛЬОРОВИЙ ДРУК 🔥'; }
 
     const timeStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
     const firstLetter = (item.nickname || 'U').charAt(0).toUpperCase();
-    const avatarHtml = item.avatar
-      ? '<img class="r-avatar" src="' + item.avatar + '" alt="avatar">'
-      : '<div class="r-avatar-placeholder">' + firstLetter + '</div>';
-
-    const receipt = document.createElement('div');
+    const avatarHtml = item.avatar ? '<img class="r-avatar" src="' + item.avatar + '" alt="avatar">' : '<div class="r-avatar-placeholder">' + firstLetter + '</div>';
+const receipt = document.createElement('div');
     receipt.className = 'receipt ' + tierClass;
-    receipt.innerHTML =
-      '<div class="r-title">' + headerText + '</div>' +
-      avatarHtml +
-      '<div class="r-nick">@' + item.nickname + '</div>' +
-      '<div class="r-gift">Подарунок: ' + item.giftName + ' (' + item.diamonds + ' 💎)</div>' +
-      '<div class="r-footer">ДЯКУЮ ЗА ДОНАТ! • ' + timeStr + '</div>';
+    receipt.innerHTML = '<div class="r-title">' + headerText + '</div>' + avatarHtml + '<div class="r-nick">@' + item.nickname + '</div><div class="r-gift">Подарунок: ' + item.giftName + ' (' + item.diamonds + ' 💎)</div><div class="r-footer">ДЯКУЮ ЗА ДОНАТ! • ' + timeStr + '</div>';
 
     area.appendChild(receipt);
-
     led.classList.add('printing');
     playPrintSound();
 
-    requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        receipt.classList.add('printed');
-      });
-    });
-
+    requestAnimationFrame(function() { requestAnimationFrame(function() { receipt.classList.add('printed'); }); });
     totalPrinted++;
     document.getElementById('totalCounter').innerText = totalPrinted;
 
-    setTimeout(function() {
-      led.classList.remove('printing');
-      isPrinting = false;
-      processQueue();
-    }, 2400);
+    setTimeout(function() { led.classList.remove('printing'); isPrinting = false; processQueue(); }, 2400);
   }
 </script>
 </body>

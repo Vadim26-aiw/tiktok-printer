@@ -566,4 +566,47 @@ osc.frequency.setValueAtTime(180, ctx.currentTime);
     }
 
     const firstLetter = (item.nickname || 'U').charAt(0).toUpperCase();
-    const avatarHtml = item.avatar
+   const avatarHtml = item.avatar
+      ? '<img class="sheet-avatar" src="' + item.avatar + '" alt="avatar">'
+      : '<div class="sheet-avatar-letter">' + firstLetter + '</div>';
+
+    const sheet = document.createElement('div');
+    sheet.className = 'paper-sheet ' + tierClass;
+    sheet.innerHTML =
+      '<div class="art-frame">' +
+        '<div class="print-reveal">' +
+          '<div class="avatar-nest">' +
+            '<div class="deco-top">🌺🌸🌺</div>' +
+            '<div class="deco-left">🌿</div>' +
+            avatarHtml +
+            '<div class="deco-right">🌸</div>' +
+          '</div>' +
+          stampHtml +
+          '<div class="thank-row"><span class="thank-script">Дякую!</span> ❤️ <span class="viewer-handle">@' + item.nickname + '</span> ❤️</div>' +
+          '<div class="gift-info-line">' + item.giftName + ' (' + item.diamonds + ' 💎)</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bottom-slogan">✨ Підписуйтесь на @' + item.nickname + ' — справжня легенда! ✨</div>';
+
+    area.appendChild(sheet);
+    carriage.classList.add('active');
+    playPlotterSound();
+
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        sheet.classList.add('printed');
+      });
+    });
+
+    totalPrinted++;
+    document.getElementById('totalCounter').innerText = totalPrinted;
+
+    setTimeout(function() {
+      carriage.classList.remove('active');
+      isPrinting = false;
+      processQueue();
+    }, 2800);
+  }
+</script>
+</body>
+</html>

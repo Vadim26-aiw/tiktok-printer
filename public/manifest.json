@@ -4,5 +4,12 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d0704",
-  "theme_color": "#0d0704"
+  "theme_color": "#0d0704",
+  "icons": [
+    {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

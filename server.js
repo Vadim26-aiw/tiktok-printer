@@ -37,14 +37,26 @@ io.on('connection', (socket) => {
         tiktokConnection.on(WebcastEvent.GIFT, (data) => {
             if (data.giftType === 1 && !data.repeatEnd) return;
 
+            const user = data.user || data;
+            const gift = data.giftDetails  data.gift  data;
+
+            const nickname = user.nickname  user.uniqueId  data.nickname  data.uniqueId  'Глядач';
+            let avatar = '';
+            if (user.profilePicture && Array.isArray(user.profilePicture.url)) {
+                avatar = user.profilePicture.url[0];
+            } else {
+                avatar = user.profilePictureUrl  data.profilePictureUrl  '';
+            }
+
+            const giftName = gift.giftName  gift.name  data.giftName || 'Подарунок';
+            const diamondsPerGift = gift.diamondCount  data.diamondCount  1;
             const count = data.repeatCount || 1;
-            const totalDiamonds = (data.diamondCount || 1) * count;
+            const totalDiamonds = diamondsPerGift * count;
 
             io.emit('print-receipt', {
-                nickname: data.nickname || data.uniqueId,
-                avatar: data.profilePictureUrl,
-                giftName: data.giftName,
-                giftIcon: data.giftPictureUrl,
+                nickname: nickname,
+                avatar: avatar,
+                giftName: giftName,
                 count: count,
                 diamonds: totalDiamonds
             });

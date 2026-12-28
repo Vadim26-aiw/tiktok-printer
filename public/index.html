@@ -1,128 +1,18 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Віртуальний Принтер TikTok</title>
-<script src="/socket.io/socket.io.js"></script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
-  body { background: radial-gradient(circle at top, #1e1b2e, #0d0b14); color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
-  #controls { position: fixed; top: 10px; left: 10px; right: 10px; background: rgba(25,25,35,0.95); border: 1px solid #444; border-radius: 12px; padding: 10px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
-  #controls.hidden { display: none; }
-  .row { display: flex; gap: 6px; }
-  input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #555; background: #111; color: #fff; font-size: 14px; }
-  button { padding: 8px 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: sans-serif; font-size: 13px; }
-  .btn-connect { background: #fe2c55; color: #fff; }
-  .btn-test { background: #2b2d42; color: #fff; border: 1px solid #555; }
-  .btn-hide { background: #10b981; color: #000; }
-  #status { font-size: 12px; color: #aaa; font-family: sans-serif; }
-  #showMenuBtn { position: fixed; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.12); color: #fff; font-size: 16px; z-index: 90; display: flex; align-items: center; justify-content: center; }
-  .header-stats { margin-top: 22px; text-align: center; z-index: 10; }
-  .counter-badge { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 6px 18px; border-radius: 20px; font-family: sans-serif; font-size: 14px; }
-  .counter-badge span { color: #ffbe0b; font-weight: bold; font-size: 18px; }
-  .printer-wrapper { position: relative; width: 310px; margin-top: 24px; display: flex; flex-direction: column; align-items: center; }
-  .printer-body { width: 310px; height: 115px; background: linear-gradient(180deg, #3a3d4d, #232530); border-radius: 22px; box-shadow: 0 15px 35px rgba(0,0,0,0.7), inset 0 2px 3px rgba(255,255,255,0.2); position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 20px; border: 2px solid #4a4e63; }
-  .printer-top-row { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-  .brand-label { font-family: sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; color: #d1d5db; }
-  .led { width: 9px; height: 9px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
-  .led.printing { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: blink 0.25s infinite; }
-  .paper-slot { width: 266px; height: 12px; background: #090a0f; border-radius: 6px; box-shadow: inset 0 3px 6px #000; border-bottom: 1px solid #555; }
-  .paper-output-area { width: 256px; height: 460px; overflow: hidden; position: relative; margin-top: -6px; z-index: 15; display: flex; flex-direction: column; align-items: center; }
-  .receipt { width: 244px; padding: 16px 14px 20px; position: relative; transform: translateY(-105%); transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; }
-  .receipt.printed { transform: translateY(0); }
-  .receipt.drop { transition: transform 0.7s ease-in, opacity 0.7s ease-in; transform: translateY(520px) rotate(6deg); opacity: 0; }
-  .receipt::after { content: ""; position: absolute; bottom: -8px; left: 0; right: 0; height: 8px; background: linear-gradient(135deg, transparent 33.33%, currentColor 33.33%, currentColor 66.66%, transparent 66.66%), linear-gradient(225deg, transparent 33.33%, currentColor 33.33%, currentColor 66.66%, transparent 66.66%); background-size: 12px 16px; }
-W3C
-The World Wide Web Consortium (W3C) develops standards and guidelines to help everyone build a web based on the principles of accessibility, internati...
-.tier-basic { background: #f8f9fa; color: #f8f9fa; }
-  .tier-basic * { color: #1a1a1a; }
-  .tier-pro { background: linear-gradient(180deg, #e0f2fe, #bae6fd); color: #bae6fd; border-left: 4px solid #0284c7; border-right: 4px solid #0284c7; }
-  .tier-pro * { color: #0c4a6e; }
-  .tier-vip { background: linear-gradient(180deg, #fef08a, #facc15); color: #facc15; border-left: 4px solid #b45309; border-right: 4px solid #b45309; }
-  .tier-vip * { color: #451a03; }
-  .r-title { font-weight: bold; font-size: 13px; border-bottom: 1px dashed rgba(0,0,0,0.35); padding-bottom: 6px; margin-bottom: 10px; }
-  .r-avatar { width: 86px; height: 86px; border-radius: 12px; object-fit: cover; border: 2px solid rgba(0,0,0,0.2); margin: 4px auto 8px; display: block; background: #ddd; }
-  .tier-basic .r-avatar { filter: grayscale(100%) contrast(1.25); }
-  .r-nick { font-weight: bold; font-size: 15px; word-break: break-word; margin-bottom: 4px; }
-  .r-gift { font-size: 12px; opacity: 0.85; margin-bottom: 8px; }
-  .r-footer { border-top: 1px dashed rgba(0,0,0,0.35); padding-top: 6px; font-size: 11px; font-weight: bold; }
-  .legend { position: fixed; bottom: 16px; left: 14px; right: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px; display: flex; justify-content: space-around; font-family: sans-serif; font-size: 11px; text-align: center; }
-  .legend b { display: block; font-size: 13px; margin-bottom: 2px; }
-  @keyframes blink { 50% { opacity: 0.2; } }
-</style>
-</head>
-<body>
-<button id="showMenuBtn" onclick="toggleMenu()">⚙️</button>
-<div id="controls">
-  <div class="row">
-    <input type="text" id="usernameInput" placeholder="Нік TikTok (без @)" value="gift_power">
-    <button class="btn-connect" onclick="connectLive()">Підключити</button>
-  </div>
-  <div class="row">
-    <button class="btn-test" onclick="testPrint(1)">Тест Чек</button>
-    <button class="btn-test" onclick="testPrint(20)">Тест ПРО</button>
-    <button class="btn-test" onclick="testPrint(150)">Тест VIP</button>
-    <button class="btn-hide" onclick="toggleMenu()">Сховати</button>
-  </div>
-  <div id="status">Статус: очікування підключення</div>
-</div>
-<div class="header-stats">
-  <div class="counter-badge">НАДРУКОВАНО ФОТО: <span id="totalCounter">0</span></div>
-</div>
-<div class="printer-wrapper">
-  <div class="printer-body">
-    <div class="printer-top-row">
-      <div class="brand-label">GIFT PHOTO PRINTER</div>
-      <div class="led" id="statusLed"></div>
-    </div>
-    <div class="paper-slot"></div>
-  </div>
-  <div class="paper-output-area" id="paperArea"></div>
-</div>
-<div class="legend">
-  <div><b>⚪ 1–9 💎</b>Ч/Б Чек</div>
-  <div><b>🔵 10–99 💎</b>Кольоровий ПРО</div>
-  <div><b>🟡 100+ 💎</b>Золотий VIP</div>
-</div>
-<script>
-  const socket = io();
-  const queue = [];
-  let isPrinting = false;
-  let totalPrinted = 0;
-
-  function playPrintSound() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(220, ctx.currentTime + 0.6);
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.1);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.1);
-    } catch (e) {}
+if (socket) {
+    socket.on('status', function(data) {
+      document.getElementById('status').innerText = 'Статус: ' + data.msg;
+    });
+    socket.on('print-receipt', function(data) {
+      queue.push(data);
+      processQueue();
+    });
   }
 
-  function toggleMenu() { document.getElementById('controls').classList.toggle('hidden'); }
-
-  function connectLive() {
-    const user = document.getElementById('usernameInput').value;
-    document.getElementById('status').innerText = 'Підключення до TikTok...';
-    socket.emit('connect-tiktok', user);
-  }
-
-  socket.on('status', (data) => { document.getElementById('status').innerText = 'Статус: ' + data.msg; });
-  socket.on('print-receipt', (data) => { queue.push(data); processQueue(); });
-function testPrint(diamonds) {
-    const svgAvatar = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://w3.org' width='100' height='100'><rect width='100' height='100' fill='#fe2c55'/><text x='50%' y='58%' font-size='48' text-anchor='middle' fill='white' font-family='sans-serif'>😎</text></svg>");
+  function testPrint(diamonds) {
+    const num = Math.floor(Math.random() * 99);
     queue.push({
-      nickname: 'Top_Viewer_' + Math.floor(Math.random() * 99),
-      avatar: svgAvatar,
+      nickname: 'Viewer_' + num,
+      avatar: '',
       giftName: diamonds >= 100 ? 'Корона VIP' : (diamonds >= 10 ? 'Троянди x10' : 'Троянда'),
       count: 1,
       diamonds: diamonds
@@ -133,28 +23,61 @@ function testPrint(diamonds) {
   function processQueue() {
     if (isPrinting || queue.length === 0) return;
     isPrinting = true;
+
     const item = queue.shift();
     const area = document.getElementById('paperArea');
     const led = document.getElementById('statusLed');
-    const oldReceipt = area.querySelector('.receipt');
-    if (oldReceipt) { oldReceipt.classList.add('drop'); setTimeout(() => oldReceipt.remove(), 700); }
 
-    let tierClass = 'tier-basic', headerText = '★ ЧЕК ПОДЯКИ ★';
-    if (item.diamonds >= 100) { tierClass = 'tier-vip'; headerText = '👑 VIP ЗОЛОТИЙ ДРУК 👑'; }
-    else if (item.diamonds >= 10) { tierClass = 'tier-pro'; headerText = '🔥 ПРО КОЛЬОРОВИЙ ДРУК 🔥'; }
+    const oldReceipt = area.querySelector('.receipt');
+    if (oldReceipt) {
+      oldReceipt.classList.add('drop');
+      setTimeout(function() { oldReceipt.remove(); }, 700);
+    }
+
+    let tierClass = 'tier-basic';
+    let headerText = '★ ЧЕК ПОДЯКИ ★';
+    if (item.diamonds >= 100) {
+      tierClass = 'tier-vip';
+      headerText = '👑 VIP ЗОЛОТИЙ ДРУК 👑';
+    } else if (item.diamonds >= 10) {
+      tierClass = 'tier-pro';
+      headerText = '🔥 ПРО КОЛЬОРОВИЙ ДРУК 🔥';
+    }
 
     const timeStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    const firstLetter = (item.nickname || 'U').charAt(0).toUpperCase();
+    const avatarHtml = item.avatar
+      ? '<img class="r-avatar" src="' + item.avatar + '" alt="avatar">'
+      : '<div class="r-avatar-placeholder">' + firstLetter + '</div>';
+
     const receipt = document.createElement('div');
-    receipt.className = receipt ${tierClass};
-    receipt.innerHTML = <div class="r-title">${headerText}</div><img class="r-avatar" src="${item.avatar}" alt="avatar"><div class="r-nick">@${item.nickname}</div><div class="r-gift">Подарунок: ${item.giftName} (${item.diamonds} 💎)</div><div class="r-footer">ДЯКУЮ ЗА ДОНАТ! • ${timeStr}</div>;
+    receipt.className = 'receipt ' + tierClass;
+    receipt.innerHTML =
+      '<div class="r-title">' + headerText + '</div>' +
+      avatarHtml +
+      '<div class="r-nick">@' + item.nickname + '</div>' +
+      '<div class="r-gift">Подарунок: ' + item.giftName + ' (' + item.diamonds + ' 💎)</div>' +
+      '<div class="r-footer">ДЯКУЮ ЗА ДОНАТ! • ' + timeStr + '</div>';
+
     area.appendChild(receipt);
+
     led.classList.add('printing');
     playPrintSound();
 
-    requestAnimationFrame(() => requestAnimationFrame(() => receipt.classList.add('printed')));
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        receipt.classList.add('printed');
+      });
+    });
+
     totalPrinted++;
-document.getElementById('totalCounter').innerText = totalPrinted;
-    setTimeout(() => { led.classList.remove('printing'); isPrinting = false; processQueue(); }, 2400);
+    document.getElementById('totalCounter').innerText = totalPrinted;
+
+    setTimeout(function() {
+      led.classList.remove('printing');
+      isPrinting = false;
+      processQueue();
+    }, 2400);
   }
 </script>
 </body>

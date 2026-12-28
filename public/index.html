@@ -1,3 +1,39 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Віртуальний Принтер TikTok</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+  body { background: radial-gradient(circle at top, #1e1b2e, #0d0b14); color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+  #controls { position: fixed; top: 10px; left: 10px; right: 10px; background: rgba(25,25,35,0.96); border: 1px solid #444; border-radius: 12px; padding: 10px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+  #controls.hidden { display: none; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  input { flex: 1; min-width: 140px; padding: 8px 10px; border-radius: 8px; border: 1px solid #555; background: #111; color: #fff; font-size: 14px; }
+  button { padding: 8px 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: sans-serif; font-size: 13px; }
+  .btn-connect { background: #fe2c55; color: #fff; }
+  .btn-test { background: #2b2d42; color: #fff; border: 1px solid #555; }
+  .btn-hide { background: #10b981; color: #000; }
+  #status { font-size: 12px; color: #aaa; font-family: sans-serif; }
+  #showMenuBtn { position: fixed; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #fff; font-size: 16px; z-index: 90; display: flex; align-items: center; justify-content: center; }
+  .header-stats { margin-top: 22px; text-align: center; z-index: 10; }
+  .counter-badge { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 6px 18px; border-radius: 20px; font-family: sans-serif; font-size: 14px; }
+  .counter-badge span { color: #ffbe0b; font-weight: bold; font-size: 18px; }
+  .printer-wrapper { position: relative; width: 310px; margin-top: 24px; display: flex; flex-direction: column; align-items: center; }
+  .printer-body { width: 310px; height: 115px; background: linear-gradient(180deg, #3a3d4d, #232530); border-radius: 22px; box-shadow: 0 15px 35px rgba(0,0,0,0.7), inset 0 2px 3px rgba(255,255,255,0.2); position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 20px; border: 2px solid #4a4e63; }
+  .printer-top-row { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .brand-label { font-family: sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; color: #d1d5db; }
+  .led { width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .led.printing { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: blink 0.25s infinite; }
+  .paper-slot { width: 266px; height: 12px; background: #090a0f; border-radius: 6px; box-shadow: inset 0 3px 6px #000; border-bottom: 1px solid #555; }
+  .paper-output-area { width: 256px; height: 460px; overflow: hidden; position: relative; margin-top: -6px; z-index: 15; display: flex; flex-direction: column; align-items: center; }
+  .receipt { width: 244px; padding: 16px 14px 20px; position: relative; transform: translateY(-105%); transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; }
+  .receipt.printed { transform: translateY(0); }
+  .receipt.drop { transition: transform 0.7s ease-in, opacity 0.7s ease-in; transform: translateY(520px) rotate(6deg); opacity: 0; }
+  .tier-basic { background: #f8f9fa; color: #1a1a1a; border-bottom: 6px dashed #999; }
+  .tier-pro { background: linear-gradient(180deg, #e0f2fe, #bae6fd); color: #0c4a6e; border-left: 4px solid #0284c7; border-right: 4px solid #0284c7; border-bottom: 6px dashed #0284c7; }
 .tier-vip { background: linear-gradient(180deg, #fef08a, #facc15); color: #451a03; border-left: 4px solid #b45309; border-right: 4px solid #b45309; border-bottom: 6px dashed #b45309; }
   .r-title { font-weight: bold; font-size: 13px; border-bottom: 1px dashed rgba(0,0,0,0.35); padding-bottom: 6px; margin-bottom: 10px; }
   .r-avatar { width: 86px; height: 86px; border-radius: 14px; object-fit: cover; border: 2px solid rgba(0,0,0,0.2); margin: 4px auto 8px; display: block; background: #fe2c55; }

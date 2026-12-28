@@ -47,8 +47,12 @@ io.on('connection', (socket) => {
             else if (data.uniqueId) nickname = data.uniqueId;
 
             let avatar = '';
-            if (user.profilePicture && Array.isArray(user.profilePicture.url)) {
+            if (user.profilePicture && Array.isArray(user.profilePicture.urls) && user.profilePicture.urls.length > 0) {
+                avatar = user.profilePicture.urls[0];
+            } else if (user.profilePicture && Array.isArray(user.profilePicture.url) && user.profilePicture.url.length > 0) {
                 avatar = user.profilePicture.url[0];
+            } else if (user.avatarThumb && Array.isArray(user.avatarThumb.urlList) && user.avatarThumb.urlList.length > 0) {
+                avatar = user.avatarThumb.urlList[0];
             } else if (user.profilePictureUrl) {
                 avatar = user.profilePictureUrl;
             } else if (data.profilePictureUrl) {

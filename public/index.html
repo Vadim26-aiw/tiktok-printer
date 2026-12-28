@@ -638,6 +638,9 @@ osc.frequency.setValueAtTime(180, ctx.currentTime);
       processQueue();
     }, 2800);
   }
+ if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
 </script>
 </body>
 </html>

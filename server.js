@@ -1,7 +1,7 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
-const { WebcastPushConnection } = require('tiktok-live-connector');
+const { TikTokLiveConnection, WebcastEvent } = require('tiktok-live-connector');
 const path = require('path');
 
 const app = express();
@@ -21,7 +21,7 @@ io.on('connection', (socket) => {
             try { tiktokConnection.disconnect(); } catch (e) {}
         }
 
-        tiktokConnection = new WebcastPushConnection(cleanUser, {
+        tiktokConnection = new TikTokLiveConnection(cleanUser, {
             processInitialData: false,
             enableExtendedGiftInfo: true
         });
@@ -30,10 +30,11 @@ io.on('connection', (socket) => {
             await tiktokConnection.connect();
             socket.emit('status', { ok: true, msg: 'Connected to @' + cleanUser });
         } catch (err) {
-            socket.emit('status', { ok: false, msg: 'Stream offline or not found' });
+            console.error(err);
+            socket.emit('status', { ok: false, msg: 'Error: ' + (err.message || 'Stream offline') });
         }
 
-        tiktokConnection.on('gift', (data) => {
+        tiktokConnection.on(WebcastEvent.GIFT, (data) => {
             if (data.giftType === 1 && !data.repeatEnd) return;
 
             const count = data.repeatCount || 1;

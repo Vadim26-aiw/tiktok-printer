@@ -8,7 +8,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: linear-gradient(180deg, #3b2618 0%, #1c110a 55%, #0a0604 100%);
+    background: radial-gradient(circle at 50% 85%, #4a1c06 0%, #241208 48%, #0d0704 100%);
     color: #fff;
     height: 100vh;
     overflow: hidden;
@@ -18,7 +18,6 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
 
-  /* Панель керування */
   #controls {
     position: fixed;
     top: 10px;
@@ -74,10 +73,9 @@
     justify-content: center;
   }
 
-  /* Лічильник */
   .top-counter {
-    margin-top: 14px;
-    background: rgba(0, 0, 0, 0.45);
+    margin-top: 12px;
+    background: rgba(0, 0, 0, 0.5);
     border: 1px solid rgba(255, 180, 80, 0.35);
     padding: 4px 16px;
     border-radius: 20px;
@@ -90,18 +88,16 @@
   /* 3D Плотер */
   .plotter-scene {
     position: relative;
-    width: 340px;
-    margin-top: 16px;
+    width: 344px;
+    margin-top: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    z-index: 20;
+    z-index: 25;
   }
-
-  /* Верхній рулон паперу та боковини */
   .plotter-top-deck {
-    width: 334px;
-    height: 46px;
+    width: 336px;
+    height: 44px;
     background: linear-gradient(180deg, #52525b, #27272a);
     border-radius: 10px 10px 4px 4px;
     border: 2px solid #71717a;
@@ -113,21 +109,19 @@
     z-index: 30;
   }
   .paper-roll-back {
-    width: 284px;
-    height: 28px;
+    width: 286px;
+    height: 26px;
     background: linear-gradient(180deg, #e7dcc8, #fffaf0);
     border-radius: 14px 14px 0 0;
     box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
   }
-
-  /* Металева напрямна рейка та рухома каретка */
   .rail-bar {
-    width: 344px;
+    width: 346px;
     height: 16px;
-    background: linear-gradient(180deg, #d4d4d8, #71717a, #3f3f46);
+    background: linear-gradient(180deg, #e4e4e7, #71717a, #3f3f46);
     border-radius: 4px;
     position: relative;
-    z-index: 40;
+    z-index: 45;
     box-shadow: 0 5px 12px rgba(0,0,0,0.7);
     display: flex;
     align-items: center;
@@ -154,64 +148,65 @@
     box-shadow: 0 0 8px #22c55e;
   }
   .carriage.active {
-    animation: scanHead 0.55s ease-in-out infinite alternate;
+    animation: scanHead 0.38s ease-in-out infinite alternate;
   }
   .carriage.active::after {
     background: #ef4444;
     box-shadow: 0 0 12px #ef4444;
   }
-/* Область виходу широкого аркуша */
+
+  /* Контейнер виходу паперу */
   .sheet-viewport {
     width: 296px;
-    height: 430px;
+    height: 410px;
     overflow: hidden;
     position: relative;
     margin-top: -4px;
     z-index: 25;
   }
-
-  .paper-sheet {
+.paper-sheet {
     width: 284px;
     margin: 0 auto;
     background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
     color: #291d12;
-    padding: 16px 14px 22px;
+    padding: 14px 14px 18px;
     box-shadow: 0 14px 30px rgba(0,0,0,0.75);
     transform: translateY(-105%);
-    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 2.4s linear;
     position: relative;
     border-left: 1px solid #d6c7b2;
     border-right: 1px solid #d6c7b2;
   }
   .paper-sheet.printed { transform: translateY(0); }
   .paper-sheet.drop-fire {
-    transition: transform 0.85s ease-in, opacity 0.85s ease-in;
-    transform: translateY(480px) scale(0.92);
+    transition: transform 0.95s ease-in, opacity 0.95s ease-in, filter 0.95s ease-in;
+    transform: translateY(460px) scale(0.85);
+    filter: sepia(1) brightness(0.6);
     opacity: 0;
   }
 
-  /* Внутрішня дизайнерська рамка на аркуші */
+  /* Ефект поступового промальовування зображення зверху вниз */
   .art-frame {
     border: 2px solid #4a3525;
-    padding: 14px 10px 12px;
+    padding: 12px 10px 12px;
     position: relative;
-    background: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.5);
     text-align: center;
+    overflow: hidden;
   }
-  .art-frame::before {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    border: 1px solid #8c6d53;
-    pointer-events: none;
+  .print-reveal {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 2.2s linear;
+  }
+  .paper-sheet.printed .print-reveal {
+    clip-path: inset(0 0 0% 0);
   }
 
-  /* Декоративний вінок навколо аватарки */
   .avatar-nest {
     position: relative;
     width: 112px;
     height: 112px;
-    margin: 4px auto 10px;
+    margin: 2px auto 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -221,8 +216,8 @@
   .deco-right { position: absolute; right: -10px; font-size: 20px; }
 
   .sheet-avatar {
-    width: 92px;
-    height: 92px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid #291d12;
@@ -231,13 +226,13 @@
     z-index: 2;
   }
   .sheet-avatar-letter {
-    width: 92px;
-    height: 92px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
     border: 3px solid #291d12;
     background: #1c1917;
     color: #fff;
-    font-size: 40px;
+    font-size: 38px;
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -245,26 +240,26 @@
     position: relative;
     z-index: 2;
   }
- /* Червоний штамп VIP */
+ /* Штамп VIP праворуч біля аватарки (не закриває нік!) */
   .vip-stamp {
     position: absolute;
-    right: 8px;
-    bottom: 36px;
-    border: 2.5px solid #dc2626;
+    right: 6px;
+    top: 76px;
+    border: 2px solid #dc2626;
     color: #dc2626;
     font-weight: 900;
-    font-size: 13px;
-    padding: 2px 10px;
-    letter-spacing: 2px;
-    transform: rotate(-8deg);
-    background: rgba(255, 250, 240, 0.85);
+    font-size: 10px;
+    padding: 2px 7px;
+    letter-spacing: 1px;
+    transform: rotate(-7deg);
+    background: rgba(255, 250, 240, 0.92);
     z-index: 5;
   }
-  .tier-pro .art-frame { border-color: #0369a1; background: rgba(224, 242, 254, 0.55); }
-  .tier-vip .art-frame { border-color: #b45309; background: rgba(254, 240, 138, 0.65); }
+  .tier-pro .art-frame { border-color: #0369a1; background: rgba(224, 242, 254, 0.6); }
+  .tier-vip .art-frame { border-color: #b45309; background: rgba(254, 240, 138, 0.7); }
 
   .thank-row {
-    margin-top: 6px;
+    margin-top: 8px;
     font-size: 14px;
     color: #4a3525;
   }
@@ -275,15 +270,8 @@
     font-weight: bold;
     font-size: 16px;
   }
-  .viewer-handle {
-    font-weight: 800;
-    color: #1c1917;
-  }
-  .gift-info-line {
-    font-size: 11px;
-    color: #6b5344;
-    margin-top: 4px;
-  }
+  .viewer-handle { font-weight: 800; color: #1c1917; }
+  .gift-info-line { font-size: 11px; color: #6b5344; margin-top: 3px; }
   .bottom-slogan {
     margin-top: 8px;
     font-size: 11px;
@@ -294,77 +282,144 @@
     padding-top: 6px;
   }
 
-  /* Табличка цін праворуч знизу (як на референсі) */
+  /* Табличка цін ближче до середини екрана праворуч */
   .gift-board {
     position: fixed;
     right: 10px;
-    bottom: 72px;
-    background: rgba(20, 16, 14, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 12px;
-    padding: 8px 10px;
-    z-index: 60;
+    top: 52%;
+    transform: translateY(-50%);
+    background: rgba(18, 14, 12, 0.85);
+    border: 1.5px solid rgba(255, 200, 120, 0.35);
+    border-radius: 14px;
+    padding: 10px 12px;
+    z-index: 70;
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    font-size: 11px;
+    gap: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
   }
-  .gb-item { display: flex; align-items: center; gap: 7px; }
-  .gb-icon { font-size: 18px; }
+  .gb-item { display: flex; align-items: center; gap: 8px; }
+  .gb-icon { font-size: 22px; }
   .gb-text b { display: block; color: #fff; font-size: 12px; }
-  .gb-text span { color: #fbbf24; font-weight: bold; font-size: 11px; }
+  .gb-text span { color: #fbbf24; font-weight: bold; font-size: 12px; }
 
-  /* Анімоване вогнище знизу екрана */
-  .campfire-zone {
+  /* Велике реалістичне багаття знизу екрана */
+  .campfire-stage {
     position: fixed;
-    bottom: -10px;
+    bottom: -15px;
     left: 50%;
     transform: translateX(-50%);
-    width: 260px;
-    height: 130px;
+    width: 100%;
+    max-width: 420px;
+    height: 230px;
     pointer-events: none;
     z-index: 15;
     display: flex;
     align-items: flex-end;
     justify-content: center;
   }
-  .fire-glow {
+  .fire-ambient {
     position: absolute;
     bottom: 0;
-    width: 280px;
-    height: 140px;
-    background: radial-gradient(circle, rgba(255, 115, 0, 0.55) 0%, rgba(255, 50, 0, 0) 72%);
-    animation: pulseGlow 1.5s infinite alternate;
+    width: 100%;
+    height: 240px;
+    background: radial-gradient(ellipse at 50% 90%, rgba(255, 100, 0, 0.65) 0%, rgba(220, 38, 38, 0.25) 45%, transparent 75%);
+    animation: ambientPulse 1.2s infinite alternate;
   }
-  .flame {
+  .flame-core {
     position: absolute;
-    bottom: 18px;
-    width: 54px;
-    height: 85px;
-    background: linear-gradient(180deg, #fef08a 0%, #f97316 55%, #dc2626 100%);
-    border-radius: 50% 50% 35% 35%;
-    filter: blur(1px);
-    animation: flicker 0.45s infinite alternate;
+    bottom: 34px;
+    border-radius: 50% 50% 25% 25% / 65% 65% 35% 35%;
+    mix-blend-mode: screen;
+    transform-origin: bottom center;
   }
-  .flame.f2 { width: 42px; height: 68px; left: 78px; animation-delay: 0.15s; opacity: 0.85; }
-  .flame.f3 { width: 44px; height: 72px; right: 78px; animation-delay: 0.28s; opacity: 0.85; }
-  .logs {
+  .fl-main {
+    width: 110px;
+    height: 175px;
+    background: radial-gradient(circle at 50% 75%, #fffbeb 0%, #fde047 28%, #f97316 65%, rgba(220,38,38,0) 100%);
+    animation: flameDance1 0.42s infinite alternate ease-in-out;
+  }
+  .fl-left {
+    width: 85px;
+    height: 145px;
+    margin-left: -65px;
+    background: radial-gradient(circle at 50% 75%, #fef08a 0%, #fb923c 50%, rgba(234,88,12,0) 100%);
+    animation: flameDance2 0.52s infinite alternate ease-in-out;
+  }
+  .fl-right {
+    width: 88px;
+    height: 150px;
+    margin-left: 65px;
+    background: radial-gradient(circle at 50% 75%, #fef08a 0%, #f97316 50%, rgba(220,38,38,0) 100%);
+    animation: flameDance3 0.48s infinite alternate ease-in-out;
+  }
+  .fl-tip {
+    width: 46px;
+    height: 115px;
+    bottom: 95px;
+    background: radial-gradient(circle, #fde047 0%, #f97316 55%, transparent 100%);
+    animation: tipFloat 0.6s infinite alternate ease-in-out;
+  }
+  .spark {
+    position: absolute;
+    bottom: 80px;
+    width: 5px;
+    height: 5px;
+    background: #fde047;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #f97316;
+    animation: sparkFly 1.6s infinite ease-out;
+  }
+  .s1 { left: 42%; animation-delay: 0s; }
+  .s2 { left: 55%; animation-delay: 0.5s; }
+  .s3 { left: 48%; animation-delay: 1.0s; }
+/* Схрещені поліна багаття */
+  .wood-pile {
     position: relative;
-    font-size: 34px;
-    z-index: 2;
-    letter-spacing: -6px;
+    width: 210px;
+    height: 54px;
+    z-index: 5;
   }
+  .log {
+    position: absolute;
+    bottom: 10px;
+    width: 150px;
+    height: 24px;
+    background: linear-gradient(180deg, #5c3a21 0%, #3b2210 55%, #1f1107 100%);
+    border-radius: 12px;
+    border: 1.5px solid #291609;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.9), inset 0 2px 4px rgba(255,140,0,0.45);
+  }
+  .log-1 { left: 10px; transform: rotate(16deg); }
+  .log-2 { right: 10px; transform: rotate(-16deg); }
+  .log-3 { left: 30px; bottom: 4px; width: 150px; transform: rotate(-4deg); }
 
   @keyframes scanHead {
-    0% { left: 24px; }
-    100% { left: 262px; }
+    0% { left: 22px; }
+    100% { left: 266px; }
   }
-  @keyframes flicker {
-    0% { transform: scaleY(0.94) skewX(-3deg); }
-    100% { transform: scaleY(1.08) skewX(3deg); }
+  @keyframes flameDance1 {
+    0% { transform: scaleX(0.95) scaleY(0.94) skewX(-3deg); }
+    100% { transform: scaleX(1.05) scaleY(1.06) skewX(3deg); }
   }
-  @keyframes pulseGlow {
-    0% { opacity: 0.7; }
+  @keyframes flameDance2 {
+    0% { transform: scaleY(0.9) rotate(-8deg); }
+    100% { transform: scaleY(1.08) rotate(-2deg); }
+  }
+  @keyframes flameDance3 {
+    0% { transform: scaleY(1.06) rotate(3deg); }
+    100% { transform: scaleY(0.92) rotate(9deg); }
+  }
+  @keyframes tipFloat {
+    0% { transform: translateY(0) scale(0.9); opacity: 0.9; }
+    100% { transform: translateY(-28px) scale(0.5); opacity: 0.2; }
+  }
+  @keyframes sparkFly {
+    0% { transform: translateY(0) translateX(0); opacity: 1; }
+    100% { transform: translateY(-140px) translateX(18px); opacity: 0; }
+  }
+  @keyframes ambientPulse {
+    0% { opacity: 0.75; }
     100% { opacity: 1; }
   }
 </style>
@@ -388,6 +443,7 @@
 </div>
 
 <div class="top-counter">НАДРУКОВАНО КАРТОК: <span id="totalCounter">0</span></div>
+
 <div class="plotter-scene">
   <div class="plotter-top-deck">
     <div class="paper-roll-back"></div>
@@ -413,12 +469,20 @@
   </div>
 </div>
 
-<div class="campfire-zone">
-  <div class="fire-glow"></div>
-  <div class="flame"></div>
-  <div class="flame f2"></div>
-  <div class="flame f3"></div>
-  <div class="logs">🪵🪵🪵</div>
+<div class="campfire-stage">
+  <div class="fire-ambient"></div>
+  <div class="flame-core fl-left"></div>
+  <div class="flame-core fl-right"></div>
+  <div class="flame-core fl-main"></div>
+  <div class="flame-core fl-tip"></div>
+  <div class="spark s1"></div>
+  <div class="spark s2"></div>
+  <div class="spark s3"></div>
+  <div class="wood-pile">
+    <div class="log log-1"></div>
+    <div class="log log-2"></div>
+    <div class="log log-3"></div>
+  </div>
 </div>
 
 <script>
@@ -433,15 +497,15 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(180, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(260, ctx.currentTime + 0.5);
-      osc.frequency.linearRampToValueAtTime(190, ctx.currentTime + 1.2);
+osc.frequency.setValueAtTime(180, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(260, ctx.currentTime + 0.6);
+      osc.frequency.linearRampToValueAtTime(190, ctx.currentTime + 1.8);
       gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.6);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.2);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 1.6);
+      osc.stop(ctx.currentTime + 2.2);
     } catch (e) {}
   }
 
@@ -488,7 +552,7 @@
     const oldSheet = area.querySelector('.paper-sheet');
     if (oldSheet) {
       oldSheet.classList.add('drop-fire');
-      setTimeout(function() { oldSheet.remove(); }, 850);
+      setTimeout(function() { oldSheet.remove(); }, 950);
     }
 
     let tierClass = 'tier-basic';
@@ -503,44 +567,3 @@
 
     const firstLetter = (item.nickname || 'U').charAt(0).toUpperCase();
     const avatarHtml = item.avatar
-      ? '<img class="sheet-avatar" src="' + item.avatar + '" alt="avatar">'
-      : '<div class="sheet-avatar-letter">' + firstLetter + '</div>';
-
-    const sheet = document.createElement('div');
-    sheet.className = 'paper-sheet ' + tierClass;
-    sheet.innerHTML =
-      '<div class="art-frame">' +
-'<div class="avatar-nest">' +
-          '<div class="deco-top">🌺🌸🌺</div>' +
-          '<div class="deco-left">🌿</div>' +
-          avatarHtml +
-          '<div class="deco-right">🌸</div>' +
-        '</div>' +
-        stampHtml +
-        '<div class="thank-row"><span class="thank-script">Дякую!</span> ❤️ <span class="viewer-handle">@' + item.nickname + '</span> ❤️</div>' +
-        '<div class="gift-info-line">' + item.giftName + ' (' + item.diamonds + ' 💎)</div>' +
-      '</div>' +
-      '<div class="bottom-slogan">✨ Підписуйтесь на @' + item.nickname + ' — справжня легенда! ✨</div>';
-
-    area.appendChild(sheet);
-    carriage.classList.add('active');
-    playPlotterSound();
-
-    requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        sheet.classList.add('printed');
-      });
-    });
-
-    totalPrinted++;
-    document.getElementById('totalCounter').innerText = totalPrinted;
-
-    setTimeout(function() {
-      carriage.classList.remove('active');
-      isPrinting = false;
-      processQueue();
-    }, 2600);
-  }
-</script>
-</body>
-</html>

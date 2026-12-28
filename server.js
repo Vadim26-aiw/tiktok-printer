@@ -9,6 +9,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
+
 app.get('/icon.png', (req, res) => {
     const zlib = require('zlib');
     const w = 512, h = 512;
@@ -41,6 +42,30 @@ app.get('/icon.png', (req, res) => {
     ]);
     res.set('Content-Type', 'image/png').send(png);
 });
+
+function extractUser(data) {
+    const user = data.user ? data.user : data;
+    let nickname = 'Глядач';
+    if (user.nickname) nickname = user.nickname;
+    else if (user.uniqueId) nickname = user.uniqueId;
+    else if (data.nickname) nickname = data.nickname;
+    else if (data.uniqueId) nickname = data.uniqueId;
+
+    let avatar = '';
+    if (user.profilePicture && Array.isArray(user.profilePicture.urls) && user.profilePicture.urls.length > 0) {
+        avatar = user.profilePicture.urls[0];
+    } else if (user.profilePicture && Array.isArray(user.profilePicture.url) && user.profilePicture.url.length > 0) {
+        avatar = user.profilePicture.url[0];
+    } else if (user.avatarThumb && Array.isArray(user.avatarThumb.urlList) && user.avatarThumb.urlList.length > 0) {
+        avatar = user.avatarThumb.urlList[0];
+    } else if (user.profilePictureUrl) {
+        avatar = user.profilePictureUrl;
+    } else if (data.profilePictureUrl) {
+        avatar = data.profilePictureUrl;
+    }
+    return { nickname: nickname, avatar: avatar };
+}
+
 let tiktokConnection = null;
 
 io.on('connection', (socket) => {
@@ -61,41 +86,19 @@ io.on('connection', (socket) => {
             await tiktokConnection.connect();
             socket.emit('status', { ok: true, msg: 'Connected to @' + cleanUser });
         } catch (err) {
-            console.error(err);
-            socket.emit('status', { ok: false, msg: 'Error: Stream offline' });
+            socket.emit('status', { ok: false, msg: 'Error: ' + (err.message || 'Stream offline') });
         }
 
         tiktokConnection.on(WebcastEvent.GIFT, (data) => {
             if (data.giftType === 1 && !data.repeatEnd) return;
-
-            const user = data.user ? data.user : data;
+            const u = extractUser(data);
             const gift = data.giftDetails ? data.giftDetails : (data.gift ? data.gift : data);
 
-            let nickname = 'Viewer';
-            if (user.nickname) nickname = user.nickname;
-            else if (user.uniqueId) nickname = user.uniqueId;
-            else if (data.nickname) nickname = data.nickname;
-            else if (data.uniqueId) nickname = data.uniqueId;
-
-            let avatar = '';
-            if (user.profilePicture && Array.isArray(user.profilePicture.urls) && user.profilePicture.urls.length > 0) {
-                avatar = user.profilePicture.urls[0];
-            } else if (user.profilePicture && Array.isArray(user.profilePicture.url) && user.profilePicture.url.length > 0) {
-                avatar = user.profilePicture.url[0];
-            } else if (user.avatarThumb && Array.isArray(user.avatarThumb.urlList) && user.avatarThumb.urlList.length > 0) {
-                avatar = user.avatarThumb.urlList[0];
-            } else if (user.profilePictureUrl) {
-                avatar = user.profilePictureUrl;
-            } else if (data.profilePictureUrl) {
-                avatar = data.profilePictureUrl;
-            }
-
-            let giftName = 'Gift';
+            let giftName = 'Подарунок';
             if (gift.giftName) giftName = gift.giftName;
             else if (gift.name) giftName = gift.name;
             else if (data.giftName) giftName = data.giftName;
-
-            let diamondsPerGift = 1;
+let diamondsPerGift = 1;
             if (gift.diamondCount) diamondsPerGift = gift.diamondCount;
             else if (data.diamondCount) diamondsPerGift = data.diamondCount;
 
@@ -103,11 +106,33 @@ io.on('connection', (socket) => {
             const totalDiamonds = diamondsPerGift * count;
 
             io.emit('print-receipt', {
-                nickname: nickname,
-                avatar: avatar,
+                nickname: u.nickname,
+                avatar: u.avatar,
                 giftName: giftName,
                 count: count,
-                diamonds: totalDiamonds
+                diamonds: totalDiamonds,
+                type: 'gift'
+            });
+        });
+
+        tiktokConnection.on(WebcastEvent.LIKE, (data) => {
+            const u = extractUser(data);
+            const likeCount = data.likeCount ? data.likeCount : 1;
+            io.emit('tiktok-like', {
+                nickname: u.nickname,
+                avatar: u.avatar,
+                count: likeCount
+            });
+        });
+
+        tiktokConnection.on(WebcastEvent.CHAT, (data) => {
+            const u = extractUser(data);
+            const text = data.comment ? data.comment : '';
+            if (!text) return;
+            io.emit('tiktok-chat', {
+                nickname: u.nickname,
+                avatar: u.avatar,
+                text: text
             });
         });
 

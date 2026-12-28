@@ -28,9 +28,9 @@ io.on('connection', (socket) => {
 
         try {
             await tiktokConnection.connect();
-            socket.emit('status', { ok: true, msg: Підключено до @${cleanUser} });
+            socket.emit('status', { ok: true, msg: 'Connected to @' + cleanUser });
         } catch (err) {
-            socket.emit('status', { ok: false, msg: 'Стрім не знайдено або офлайн' });
+            socket.emit('status', { ok: false, msg: 'Stream offline or not found' });
         }
 
         tiktokConnection.on('gift', (data) => {
@@ -50,10 +50,10 @@ io.on('connection', (socket) => {
         });
 
         tiktokConnection.on('disconnected', () => {
-            socket.emit('status', { ok: false, msg: 'Ефір завершено' });
+            socket.emit('status', { ok: false, msg: 'Stream ended' });
         });
     });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(Server running on port ${PORT}));
+server.listen(PORT, () => console.log('Server running on port ' + PORT));

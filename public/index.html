@@ -4,27 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>3D Принтер TikTok</title>
- <link rel="manifest" href="/manifest.json">
+<link rel="manifest" href="/manifest.json">
 <script src="/socket.io/socket.io.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
- #musicBtn {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    font-size: 16px;
-    z-index: 150;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
   body {
-    background: radial-gradient(circle at 50% 85%, #4a1c06 0%, #241208 48%, #0d0704 100%);
+    background: radial-gradient(circle at 50% 68%, #4a1c06 0%, #241208 48%, #0d0704 100%);
     color: #fff;
     height: 100vh;
     overflow: hidden;
@@ -33,414 +18,425 @@
     align-items: center;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
+  #musicBtn, #showMenuBtn {
+    position: fixed;
+    top: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 15px;
+    z-index: 160;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #musicBtn { left: 10px; }
+  #showMenuBtn { right: 10px; }
 
   #controls {
     position: fixed;
     top: 10px;
     left: 10px;
     right: 10px;
-    background: rgba(20, 15, 12, 0.96);
+    background: rgba(20, 15, 12, 0.97);
     border: 1px solid #6b4423;
     border-radius: 12px;
     padding: 10px;
-    z-index: 200;
+    z-index: 220;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
   #controls.hidden { display: none; }
-  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row { display: flex; gap: 5px; flex-wrap: wrap; }
   input {
     flex: 1;
-    min-width: 140px;
-    padding: 8px 10px;
+    min-width: 130px;
+    padding: 7px 9px;
     border-radius: 8px;
     border: 1px solid #78502b;
     background: #140d09;
     color: #fff;
-    font-size: 14px;
+    font-size: 13px;
   }
-  button {
-    padding: 8px 11px;
+  button.ctrl-btn {
+    padding: 7px 9px;
     border: none;
     border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11px;
   }
   .btn-connect { background: #fe2c55; color: #fff; }
   .btn-test { background: #4a321f; color: #fff; border: 1px solid #78502b; }
   .btn-hide { background: #10b981; color: #000; }
-  #status { font-size: 12px; color: #d6c3b3; }
+  #status { font-size: 11px; color: #d6c3b3; }
 
-  #showMenuBtn {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    font-size: 16px;
-    z-index: 150;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .top-counter {
-    margin-top: 12px;
-    background: rgba(0, 0, 0, 0.5);
+  .top-counters { margin-top: 10px; display: flex; gap: 6px; z-index: 50; }
+  .pill-badge {
+    background: rgba(0, 0, 0, 0.55);
     border: 1px solid rgba(255, 180, 80, 0.35);
-    padding: 4px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    letter-spacing: 1px;
-    z-index: 50;
+    padding: 3px 11px;
+    border-radius: 16px;
+    font-size: 11px;
   }
-  .top-counter span { color: #ffbe0b; font-weight: bold; font-size: 16px; }
+  .pill-badge span { color: #ffbe0b; font-weight: bold; font-size: 13px; }
 
-  /* 3D Плотер */
   .plotter-scene {
     position: relative;
-    width: 344px;
-    margin-top: 14px;
+    width: 310px;
+    margin-top: 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    z-index: 25;
+    z-index: 30;
   }
   .plotter-top-deck {
-    width: 336px;
-    height: 44px;
+    width: 300px;
+    height: 32px;
     background: linear-gradient(180deg, #52525b, #27272a);
-    border-radius: 10px 10px 4px 4px;
+    border-radius: 8px 8px 3px 3px;
     border: 2px solid #71717a;
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.8);
-    z-index: 30;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.8);
+    z-index: 35;
   }
   .paper-roll-back {
-    width: 286px;
-    height: 26px;
+    width: 250px;
+    height: 18px;
     background: linear-gradient(180deg, #e7dcc8, #fffaf0);
-    border-radius: 14px 14px 0 0;
-    box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
+    border-radius: 10px 10px 0 0;
   }
   .rail-bar {
-    width: 346px;
-    height: 16px;
+    width: 312px;
+    height: 14px;
     background: linear-gradient(180deg, #e4e4e7, #71717a, #3f3f46);
     border-radius: 4px;
     position: relative;
     z-index: 45;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.7);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.7);
     display: flex;
     align-items: center;
   }
   .carriage {
-    width: 54px;
-    height: 28px;
+    width: 46px;
+    height: 22px;
     background: linear-gradient(180deg, #27272a, #09090b);
     border: 2px solid #a1a1aa;
-    border-radius: 6px;
+    border-radius: 5px;
     position: absolute;
-    left: 24px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+    left: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .carriage::after {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
+    box-shadow: 0 0 6px #22c55e;
   }
-  .carriage.active {
-    animation: scanHead 0.38s ease-in-out infinite alternate;
-  }
-  .carriage.active::after {
-    background: #ef4444;
-    box-shadow: 0 0 12px #ef4444;
-  }
-
-  /* Контейнер виходу паперу */
-  .sheet-viewport {
-    width: 296px;
-    height: 410px;
+  .carriage.active { animation: scanHead 0.35s ease-in-out infinite alternate; }
+  .carriage.active::after { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+.active-print-slot {
+    width: 220px;
+    height: 175px;
     overflow: hidden;
     position: relative;
-    margin-top: -4px;
-    z-index: 25;
+    margin-top: -2px;
+    z-index: 32;
   }
-.paper-sheet {
-    width: 284px;
+  .stack-deck {
+    position: fixed;
+    top: 39%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 196px;
+    height: 185px;
+    z-index: 28;
+    pointer-events: none;
+  }
+  .paper-sheet {
+    width: 196px;
     margin: 0 auto;
     background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
     color: #291d12;
-    padding: 14px 14px 18px;
-    box-shadow: 0 14px 30px rgba(0,0,0,0.75);
-    transform: translateY(-105%);
-    transition: transform 2.4s linear;
-    position: relative;
-    border-left: 1px solid #d6c7b2;
-    border-right: 1px solid #d6c7b2;
+    padding: 8px 8px 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.75);
+    border: 1px solid #d6c7b2;
+    border-radius: 4px;
+    position: absolute;
+    left: 0;
+    top: 0;
   }
-  .paper-sheet.printed { transform: translateY(0); }
-  .paper-sheet.drop-fire {
-    transition: transform 0.95s ease-in, opacity 0.95s ease-in, filter 0.95s ease-in;
-    transform: translateY(460px) scale(0.85);
-    filter: sepia(1) brightness(0.6);
+  .paper-sheet.printing-now { transform: translateY(-105%); transition: transform 1.8s linear; }
+  .paper-sheet.printing-now.printed { transform: translateY(0); }
+  .paper-sheet.stacked-card { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s; }
+  .paper-sheet.burn-to-ash {
+    transition: transform 0.9s ease-in, opacity 0.9s ease-in, filter 0.9s;
+    transform: translateY(150px) scale(0.35) rotate(12deg) !important;
+    filter: sepia(1) saturate(4) hue-rotate(-35deg) brightness(0.4);
     opacity: 0;
   }
-
-  /* Ефект поступового промальовування зображення зверху вниз */
   .art-frame {
-    border: 2px solid #4a3525;
-    padding: 12px 10px 12px;
+    border: 1.5px solid #4a3525;
+    padding: 7px 6px 6px;
     position: relative;
-    background: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.55);
     text-align: center;
-    overflow: hidden;
   }
-  .print-reveal {
-    clip-path: inset(0 0 100% 0);
-    transition: clip-path 2.2s linear;
-  }
-  .paper-sheet.printed .print-reveal {
-    clip-path: inset(0 0 0% 0);
-  }
+  .print-reveal { clip-path: inset(0 0 100% 0); transition: clip-path 1.6s linear; }
+  .printed .print-reveal, .stacked-card .print-reveal { clip-path: inset(0 0 0% 0); }
 
   .avatar-nest {
     position: relative;
-    width: 112px;
-    height: 112px;
-    margin: 2px auto 8px;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 4px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .deco-top { position: absolute; top: -6px; font-size: 20px; letter-spacing: 2px; }
-  .deco-left { position: absolute; left: -10px; font-size: 20px; }
-  .deco-right { position: absolute; right: -10px; font-size: 20px; }
-
-  .sheet-avatar {
-    width: 90px;
-    height: 90px;
+  .deco-top { position: absolute; top: -5px; font-size: 13px; }
+  .sheet-avatar, .sheet-avatar-letter {
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #291d12;
-    background: #1c1917;
-    position: relative;
-    z-index: 2;
-  }
-  .sheet-avatar-letter {
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    border: 3px solid #291d12;
+    border: 2px solid #291d12;
     background: #1c1917;
     color: #fff;
-    font-size: 38px;
+    font-size: 24px;
     font-weight: bold;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    z-index: 2;
   }
- /* Штамп VIP праворуч біля аватарки (не закриває нік!) */
   .vip-stamp {
     position: absolute;
-    right: 6px;
-    top: 76px;
-    border: 2px solid #dc2626;
+    right: 4px;
+    top: 44px;
+    border: 1.5px solid #dc2626;
     color: #dc2626;
     font-weight: 900;
-    font-size: 10px;
-    padding: 2px 7px;
-    letter-spacing: 1px;
-    transform: rotate(-7deg);
-    background: rgba(255, 250, 240, 0.92);
-    z-index: 5;
+    font-size: 8px;
+    padding: 1px 4px;
+    transform: rotate(-8deg);
+    background: rgba(255, 250, 240, 0.94);
   }
-  .tier-pro .art-frame { border-color: #0369a1; background: rgba(224, 242, 254, 0.6); }
-  .tier-vip .art-frame { border-color: #b45309; background: rgba(254, 240, 138, 0.7); }
-
-  .thank-row {
-    margin-top: 8px;
-    font-size: 14px;
-    color: #4a3525;
+  .tier-pro .art-frame { border-color: #0369a1; background: rgba(224, 242, 254, 0.7); }
+  .tier-vip .art-frame { border-color: #b45309; background: rgba(254, 240, 138, 0.8); }
+  .tier-champ {
+    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+    border: 2px solid #fffbeb;
+    box-shadow: 0 0 25px rgba(250, 204, 21, 0.9);
   }
-  .thank-script {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-style: italic;
-    color: #be123c;
-    font-weight: bold;
-    font-size: 16px;
-  }
-  .viewer-handle { font-weight: 800; color: #1c1917; }
-  .gift-info-line { font-size: 11px; color: #6b5344; margin-top: 3px; }
-  .bottom-slogan {
-    margin-top: 8px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #5c4332;
-    text-align: center;
-    border-top: 1px dashed #bfa88e;
-    padding-top: 6px;
-  }
-
-  /* Табличка цін ближче до середини екрана праворуч */
-  .gift-board {
+  .thank-row { font-size: 11px; color: #4a3525; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thank-script { font-family: Georgia, serif; font-style: italic; color: #be123c; }
+  .gift-info-line { font-size: 10px; color: #5c4332; margin-top: 2px; }
+  .bottom-slogan { margin-top: 4px; font-size: 9px; font-weight: bold; color: #5c4332; text-align: center; border-top: 1px dashed #bfa88e; padding-top: 3px; }
+ .leaderboards-col {
     position: fixed;
-    right: 10px;
-    top: 63%;
-    transform: translateY(-50%);
-    background: rgba(18, 14, 12, 0.85);
-    border: 1.5px solid rgba(255, 200, 120, 0.35);
-    border-radius: 14px;
-    padding: 10px 12px;
-    z-index: 70;
+    left: 6px;
+    bottom: 24%;
+    width: 132px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    gap: 6px;
+    z-index: 65;
   }
-  .gb-item { display: flex; align-items: center; gap: 8px; }
-  .gb-icon { font-size: 22px; }
-  .gb-text b { display: block; color: #fff; font-size: 12px; }
-  .gb-text span { color: #fbbf24; font-weight: bold; font-size: 12px; }
+  .lb-box {
+    background: rgba(16, 12, 10, 0.86);
+    border: 1px solid rgba(255, 190, 90, 0.35);
+    border-radius: 10px;
+    padding: 5px 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .lb-title {
+    font-size: 9px;
+    font-weight: 800;
+    color: #fbbf24;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-medal { font-size: 11px; width: 14px; text-align: center; }
+  .lb-ava {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fe2c55;
+    color: #fff;
+    font-size: 9px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .lb-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f3f4f6; font-size: 9.5px; }
+  .lb-val { color: #fde047; font-weight: bold; font-size: 9.5px; }
 
-  /* Велике реалістичне багаття знизу екрана */
+  .right-panel-col {
+    position: fixed;
+    right: 6px;
+    bottom: 24%;
+    width: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 65;
+  }
+  .like-goal-box {
+    background: rgba(16, 12, 10, 0.88);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    border-radius: 10px;
+    padding: 6px;
+    text-align: center;
+  }
+  .lg-label { font-size: 9px; font-weight: bold; color: #fda4af; margin-bottom: 4px; }
+  .lg-bar-bg { width: 100%; height: 8px; background: #271519; border-radius: 6px; overflow: hidden; }
+  .lg-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #fb7185, #fe2c55); transition: width 0.25s ease-out; }
+
+  .gift-board {
+    background: rgba(16, 12, 10, 0.88);
+    border: 1px solid rgba(255, 200, 120, 0.35);
+    border-radius: 10px;
+    padding: 6px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gb-item { display: flex; align-items: center; gap: 5px; }
+  .gb-icon { font-size: 16px; }
+  .gb-text b { display: block; color: #fff; font-size: 10px; }
+  .gb-text span { color: #fbbf24; font-weight: bold; font-size: 10px; }
+
   .campfire-stage {
     position: fixed;
-    bottom: -15px;
+    bottom: 22%;
     left: 50%;
     transform: translateX(-50%);
-    width: 100%;
-    max-width: 420px;
-    height: 230px;
+    width: 260px;
+    height: 145px;
     pointer-events: none;
-    z-index: 15;
+    z-index: 20;
     display: flex;
     align-items: flex-end;
     justify-content: center;
   }
   .fire-ambient {
     position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 240px;
-    background: radial-gradient(ellipse at 50% 90%, rgba(255, 100, 0, 0.65) 0%, rgba(220, 38, 38, 0.25) 45%, transparent 75%);
-    animation: ambientPulse 1.2s infinite alternate;
+    bottom: -10px;
+    width: 280px;
+    height: 160px;
+    background: radial-gradient(ellipse at 50% 85%, rgba(255, 100, 0, 0.65) 0%, rgba(220, 38, 38, 0.2) 50%, transparent 75%);
+    transition: transform 0.2s;
   }
+  .campfire-stage.flare .fire-ambient { transform: scale(1.3); }
+  .campfire-stage.flare .fl-main { transform: scale(1.25); }
+
   .flame-core {
     position: absolute;
-    bottom: 34px;
+    bottom: 24px;
     border-radius: 50% 50% 25% 25% / 65% 65% 35% 35%;
     mix-blend-mode: screen;
     transform-origin: bottom center;
   }
-  .fl-main {
-    width: 110px;
-    height: 175px;
-    background: radial-gradient(circle at 50% 75%, #fffbeb 0%, #fde047 28%, #f97316 65%, rgba(220,38,38,0) 100%);
-    animation: flameDance1 0.42s infinite alternate ease-in-out;
-  }
-  .fl-left {
-    width: 85px;
-    height: 145px;
-    margin-left: -65px;
-    background: radial-gradient(circle at 50% 75%, #fef08a 0%, #fb923c 50%, rgba(234,88,12,0) 100%);
-    animation: flameDance2 0.52s infinite alternate ease-in-out;
-  }
-  .fl-right {
-    width: 88px;
-    height: 150px;
-    margin-left: 65px;
-    background: radial-gradient(circle at 50% 75%, #fef08a 0%, #f97316 50%, rgba(220,38,38,0) 100%);
-    animation: flameDance3 0.48s infinite alternate ease-in-out;
-  }
-  .fl-tip {
-    width: 46px;
-    height: 115px;
-    bottom: 95px;
-    background: radial-gradient(circle, #fde047 0%, #f97316 55%, transparent 100%);
-    animation: tipFloat 0.6s infinite alternate ease-in-out;
-  }
-  .spark {
-    position: absolute;
-    bottom: 80px;
-    width: 5px;
-    height: 5px;
-    background: #fde047;
-    border-radius: 50%;
-    box-shadow: 0 0 8px #f97316;
-    animation: sparkFly 1.6s infinite ease-out;
-  }
-  .s1 { left: 42%; animation-delay: 0s; }
-  .s2 { left: 55%; animation-delay: 0.5s; }
-  .s3 { left: 48%; animation-delay: 1.0s; }
-/* Схрещені поліна багаття */
-  .wood-pile {
-    position: relative;
-    width: 210px;
-    height: 54px;
-    z-index: 5;
-  }
+  .fl-main { width: 86px; height: 125px; background: radial-gradient(circle at 50% 75%, #fffbeb 0%, #fde047 28%, #f97316 65%, rgba(220,38,38,0) 100%); animation: flameDance1 0.42s infinite alternate ease-in-out; }
+  .fl-left { width: 65px; height: 100px; margin-left: -48px; background: radial-gradient(circle at 50% 75%, #fef08a 0%, #fb923c 50%, rgba(234,88,12,0) 100%); animation: flameDance2 0.52s infinite alternate ease-in-out; }
+  .fl-right { width: 68px; height: 105px; margin-left: 48px; background: radial-gradient(circle at 50% 75%, #fef08a 0%, #f97316 50%, rgba(220,38,38,0) 100%); animation: flameDance3 0.48s infinite alternate ease-in-out; }
+.wood-pile { position: relative; width: 155px; height: 38px; z-index: 5; }
   .log {
     position: absolute;
-    bottom: 10px;
-    width: 150px;
-    height: 24px;
+    bottom: 6px;
+    width: 112px;
+    height: 18px;
     background: linear-gradient(180deg, #5c3a21 0%, #3b2210 55%, #1f1107 100%);
-    border-radius: 12px;
-    border: 1.5px solid #291609;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.9), inset 0 2px 4px rgba(255,140,0,0.45);
+    border-radius: 10px;
+    border: 1px solid #291609;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.9), inset 0 2px 3px rgba(255,140,0,0.45);
   }
-  .log-1 { left: 10px; transform: rotate(16deg); }
-  .log-2 { right: 10px; transform: rotate(-16deg); }
-  .log-3 { left: 30px; bottom: 4px; width: 150px; transform: rotate(-4deg); }
+  .log-1 { left: 6px; transform: rotate(15deg); }
+  .log-2 { right: 6px; transform: rotate(-15deg); }
+  .log-3 { left: 22px; bottom: 2px; transform: rotate(-3deg); }
 
-  @keyframes scanHead {
-    0% { left: 22px; }
-    100% { left: 266px; }
+  #effectsLayer { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+  .like-spark {
+    position: absolute;
+    bottom: 27%;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #ffbe0b;
+    box-shadow: 0 0 12px #f97316, 0 0 20px #dc2626;
+    background: #1c1917;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: flySpark 2.1s ease-out forwards;
   }
-  @keyframes flameDance1 {
-    0% { transform: scaleX(0.95) scaleY(0.94) skewX(-3deg); }
-    100% { transform: scaleX(1.05) scaleY(1.06) skewX(3deg); }
+  .like-spark img, .like-spark span { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: #fff; }
+  .like-spark::after { content: "❤️"; position: absolute; bottom: -4px; right: -5px; font-size: 12px; }
+
+  .chat-bubble {
+    position: absolute;
+    bottom: 28%;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 240px;
+    background: linear-gradient(135deg, rgba(124, 45, 18, 0.94), rgba(28, 12, 6, 0.95));
+    border: 1.5px solid #f97316;
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.7);
+    border-radius: 18px;
+    padding: 5px 10px 5px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    animation: flyChat 3.2s ease-out forwards;
   }
-  @keyframes flameDance2 {
-    0% { transform: scaleY(0.9) rotate(-8deg); }
-    100% { transform: scaleY(1.08) rotate(-2deg); }
+  .cb-ava { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fde047; background: #fe2c55; color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cb-body { text-align: left; overflow: hidden; }
+  .cb-nick { font-size: 10px; font-weight: bold; color: #fde047; }
+  .cb-text { font-size: 11.5px; color: #fff; word-break: break-word; line-height: 1.2; }
+
+  @keyframes scanHead { 0% { left: 18px; } 100% { left: 244px; } }
+  @keyframes flameDance1 { 0% { transform: scaleY(0.93) skewX(-3deg); } 100% { transform: scaleY(1.07) skewX(3deg); } }
+  @keyframes flameDance2 { 0% { transform: scaleY(0.9) rotate(-8deg); } 100% { transform: scaleY(1.08) rotate(-2deg); } }
+  @keyframes flameDance3 { 0% { transform: scaleY(1.06) rotate(3deg); } 100% { transform: scaleY(0.92) rotate(9deg); } }
+  @keyframes flySpark {
+    0% { transform: translate(-50%, 0) scale(0.5); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(var(--dx), -270px) scale(1.05); opacity: 0; }
   }
-  @keyframes flameDance3 {
-    0% { transform: scaleY(1.06) rotate(3deg); }
-    100% { transform: scaleY(0.92) rotate(9deg); }
-  }
-  @keyframes tipFloat {
-    0% { transform: translateY(0) scale(0.9); opacity: 0.9; }
-    100% { transform: translateY(-28px) scale(0.5); opacity: 0.2; }
-  }
-  @keyframes sparkFly {
-    0% { transform: translateY(0) translateX(0); opacity: 1; }
-    100% { transform: translateY(-140px) translateX(18px); opacity: 0; }
-  }
-  @keyframes ambientPulse {
-    0% { opacity: 0.75; }
-    100% { opacity: 1; }
+  @keyframes flyChat {
+    0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+    15% { opacity: 1; transform: translate(-50%, -25px) scale(1); }
+    80% { opacity: 1; }
+    100% { transform: translate(-50%, -220px) scale(0.95); opacity: 0; }
   }
 </style>
 </head>
 <body>
+
 <audio id="bgMusic" src="/music.mp3" loop preload="auto"></audio>
 <button id="musicBtn" onclick="toggleMusic()">🔇</button>
 <button id="showMenuBtn" onclick="toggleMenu()">⚙️</button>
@@ -448,101 +444,103 @@
 <div id="controls">
   <div class="row">
     <input type="text" id="usernameInput" placeholder="Нік TikTok (без @)" value="gift_power">
-    <button class="btn-connect" onclick="connectLive()">Підключити</button>
+    <button class="ctrl-btn btn-connect" onclick="connectLive()">Підключити</button>
   </div>
   <div class="row">
-    <button class="btn-test" onclick="testPrint(1)">Тест Друк (1)</button>
-    <button class="btn-test" onclick="testPrint(30)">Тест Великий (30)</button>
-    <button class="btn-test" onclick="testPrint(100)">Тест VIP (100)</button>
-    <button class="btn-hide" onclick="toggleMenu()">Сховати</button>
+    <button class="ctrl-btn btn-test" onclick="testGift(1)">Чек (1)</button>
+    <button class="ctrl-btn btn-test" onclick="testGift(30)">ПРО (30)</button>
+    <button class="ctrl-btn btn-test" onclick="testGift(100)">VIP (100)</button>
+<button class="ctrl-btn btn-test" onclick="testLike()">+25 Лайків</button>
+    <button class="ctrl-btn btn-test" onclick="testChat()">Чат</button>
+    <button class="ctrl-btn btn-hide" onclick="toggleMenu()">Сховати</button>
   </div>
   <div id="status">Статус: очікування підключення</div>
 </div>
 
-<div class="top-counter">НАДРУКОВАНО КАРТОК: <span id="totalCounter">0</span></div>
+<div class="top-counters">
+  <div class="pill-badge">ВСЬОГО: <span id="totalCounter">0</span></div>
+  <div class="pill-badge">СТОПКА: <span id="stackCounter">0</span>/10</div>
+</div>
 
 <div class="plotter-scene">
-  <div class="plotter-top-deck">
-    <div class="paper-roll-back"></div>
-  </div>
-  <div class="rail-bar">
-    <div class="carriage" id="printCarriage"></div>
-  </div>
-  <div class="sheet-viewport" id="paperArea"></div>
+  <div class="plotter-top-deck"><div class="paper-roll-back"></div></div>
+  <div class="rail-bar"><div class="carriage" id="printCarriage"></div></div>
+  <div class="active-print-slot" id="activeSlot"></div>
 </div>
 
-<div class="gift-board">
-  <div class="gb-item">
-    <div class="gb-icon">🌹</div>
-    <div class="gb-text"><b>Друк</b><span>🪙 1</span></div>
+<div class="stack-deck" id="stackDeck"></div>
+
+<div class="leaderboards-col">
+  <div class="lb-box">
+    <div class="lb-title">🏆 ТОП Донатерів</div>
+    <div id="topGiftsList"><div class="lb-row"><span class="lb-name" style="color:#888">Очікування...</span></div></div>
   </div>
-  <div class="gb-item">
-    <div class="gb-icon">🍩</div>
-    <div class="gb-text"><b>Великий</b><span>🪙 30</span></div>
-  </div>
-  <div class="gb-item">
-    <div class="gb-icon">👑</div>
-    <div class="gb-text"><b>Легенда VIP</b><span>🪙 100+</span></div>
+  <div class="lb-box">
+    <div class="lb-title">❤️ ТОП Лайків</div>
+    <div id="topLikesList"><div class="lb-row"><span class="lb-name" style="color:#888">Тапайте екран!</span></div></div>
   </div>
 </div>
 
-<div class="campfire-stage">
+<div class="right-panel-col">
+  <div class="like-goal-box">
+    <div class="lg-label">❤️ ЧЕК: <span id="likeProgressText">0</span>/100</div>
+    <div class="lg-bar-bg"><div class="lg-bar-fill" id="likeBarFill"></div></div>
+  </div>
+  <div class="gift-board">
+    <div class="gb-item"><div class="gb-icon">🌹</div><div class="gb-text"><b>Друк</b><span>🪙 1</span></div></div>
+    <div class="gb-item"><div class="gb-icon">🍩</div><div class="gb-text"><b>Великий</b><span>🪙 30</span></div></div>
+    <div class="gb-item"><div class="gb-icon">👑</div><div class="gb-text"><b>Легенда</b><span>🪙 100+</span></div></div>
+  </div>
+</div>
+
+<div class="campfire-stage" id="campfireStage">
   <div class="fire-ambient"></div>
   <div class="flame-core fl-left"></div>
   <div class="flame-core fl-right"></div>
   <div class="flame-core fl-main"></div>
-  <div class="flame-core fl-tip"></div>
-  <div class="spark s1"></div>
-  <div class="spark s2"></div>
-  <div class="spark s3"></div>
-  <div class="wood-pile">
-    <div class="log log-1"></div>
-    <div class="log log-2"></div>
-    <div class="log log-3"></div>
-  </div>
+  <div class="wood-pile"><div class="log log-1"></div><div class="log log-2"></div><div class="log log-3"></div></div>
 </div>
+
+<div id="effectsLayer"></div>
 
 <script>
   const socket = typeof io !== 'undefined' ? io() : null;
-  const queue = [];
+  const printQueue = new Array();
   let isPrinting = false;
   let totalPrinted = 0;
- let musicPlaying = false;
+  let stackCards = new Array();
+  let likeProgress = 0;
+
+  const giftStats = {};
+  const likeStats = {};
+
+  let musicPlaying = false;
   function toggleMusic() {
     const audio = document.getElementById('bgMusic');
     const btn = document.getElementById('musicBtn');
     if (musicPlaying) {
-      audio.pause();
-      btn.innerText = '🔇';
-      musicPlaying = false;
+      audio.pause(); btn.innerText = '🔇'; musicPlaying = false;
     } else {
-      audio.volume = 0.30;
-      audio.play();
-      btn.innerText = '🎵';
-      musicPlaying = true;
+      audio.volume = 0.30; audio.play(); btn.innerText = '🎵'; musicPlaying = true;
     }
   }
-  function playPlotterSound() {
+
+  function playPlotterSound(isChamp) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-osc.frequency.setValueAtTime(180, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(260, ctx.currentTime + 0.6);
-      osc.frequency.linearRampToValueAtTime(190, ctx.currentTime + 1.8);
+      osc.type = isChamp ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(isChamp ? 320 : 180, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(isChamp ? 540 : 250, ctx.currentTime + 0.9);
       gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 2.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 1.5);
     } catch (e) {}
   }
 
-  function toggleMenu() {
-    document.getElementById('controls').classList.toggle('hidden');
-  }
+  function toggleMenu() { document.getElementById('controls').classList.toggle('hidden'); }
 
   function connectLive() {
     const user = document.getElementById('usernameInput').value;
@@ -550,45 +548,190 @@ osc.frequency.setValueAtTime(180, ctx.currentTime);
     if (socket) socket.emit('connect-tiktok', user);
   }
 
-  if (socket) {
-    socket.on('status', function(data) {
-      document.getElementById('status').innerText = 'Статус: ' + data.msg;
-    });
-    socket.on('print-receipt', function(data) {
-      queue.push(data);
-      processQueue();
-    });
+  function makeAvaHtml(avatar, nickname, cls) {
+    if (avatar) return '<img class="' + cls + '" src="' + avatar + '">';
+    const letter = (nickname ? nickname : 'U').charAt(0).toUpperCase();
+    return '<div class="' + cls + '">' + letter + '</div>';
   }
 
-  function testPrint(diamonds) {
-    const num = Math.floor(Math.random() * 999);
-    queue.push({
-      nickname: 'vitalik_' + num,
+  function updateLeaderboards() {
+    const medals = new Array('🥇', '🥈', '🥉');
+    const topGifts = Object.values(giftStats).sort(function(a, b) { return b.score - a.score; }).slice(0, 3);
+    const gBox = document.getElementById('topGiftsList');
+    if (topGifts.length > 0) {
+      gBox.innerHTML = topGifts.map(function(u, idx) {
+        return '<div class="lb-row"><span class="lb-medal">' + medals[idx] + '</span>' +
+          makeAvaHtml(u.avatar, u.nickname, 'lb-ava') +
+          '<span class="lb-name">' + u.nickname + '</span><span class="lb-val">' + u.score + '💎</span></div>';
+      }).join('');
+    }
+
+    const topLikes = Object.values(likeStats).sort(function(a, b) { return b.score - a.score; }).slice(0, 3);
+    const lBox = document.getElementById('topLikesList');
+    if (topLikes.length > 0) {
+      lBox.innerHTML = topLikes.map(function(u, idx) {
+        return '<div class="lb-row"><span class="lb-medal">' + medals[idx] + '</span>' +
+          makeAvaHtml(u.avatar, u.nickname, 'lb-ava') +
+          '<span class="lb-name">' + u.nickname + '</span><span class="lb-val">' + u.score + '❤️</span></div>';
+      }).join('');
+    }
+  }
+
+  function flareFire() {
+    const fire = document.getElementById('campfireStage');
+    fire.classList.add('flare');
+    setTimeout(function() { fire.classList.remove('flare'); }, 450);
+  }
+
+  function spawnLikeSpark(nickname, avatar) {
+    const layer = document.getElementById('effectsLayer');
+    const existing = layer.querySelectorAll('.like-spark');
+    if (existing.length >= 15) existing.item(0).remove();
+
+    const spark = document.createElement('div');
+    spark.className = 'like-spark';
+    const dx = (Math.random() * 220 - 110).toFixed(0) + 'px';
+    spark.style.setProperty('--dx', dx);
+    spark.innerHTML = avatar ? '<img src="' + avatar + '">' : '<span>' + (nickname ? nickname : 'U').charAt(0).toUpperCase() + '</span>';
+    layer.appendChild(spark);
+    setTimeout(function() { spark.remove(); }, 2100);
+  }
+function spawnChatBubble(nickname, avatar, text) {
+    flareFire();
+    const layer = document.getElementById('effectsLayer');
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble';
+    bubble.innerHTML = makeAvaHtml(avatar, nickname, 'cb-ava') +
+      '<div class="cb-body"><div class="cb-nick">@' + nickname + '</div><div class="cb-text">' + text + '</div></div>';
+    layer.appendChild(bubble);
+    setTimeout(function() { bubble.remove(); }, 3200);
+  }
+ function handleLikes(nickname, avatar, count) {
+    if (!likeStats[nickname]) likeStats[nickname] = { nickname: nickname, avatar: avatar, score: 0 };
+    likeStats[nickname].score += count;
+    if (avatar) likeStats[nickname].avatar = avatar;
+    updateLeaderboards();
+
+    flareFire();
+    const sparksToSpawn = Math.min(count, 4);
+    for (let i = 0; i < sparksToSpawn; i++) {
+      setTimeout(function() { spawnLikeSpark(nickname, avatar); }, i * 120);
+    }
+
+    likeProgress += count;
+    while (likeProgress >= 100) {
+      likeProgress -= 100;
+      printQueue.push({
+        nickname: nickname,
+        avatar: avatar,
+        giftName: '100 Лайків ❤️',
+        diamonds: 1,
+        type: 'like'
+      });
+      processQueue();
+    }
+    document.getElementById('likeProgressText').innerText = likeProgress;
+    document.getElementById('likeBarFill').style.width = likeProgress + '%';
+  }
+
+  if (socket) {
+    socket.on('status', function(data) { document.getElementById('status').innerText = 'Статус: ' + data.msg; });
+    socket.on('print-receipt', function(data) {
+      if (!giftStats[data.nickname]) giftStats[data.nickname] = { nickname: data.nickname, avatar: data.avatar, score: 0 };
+      giftStats[data.nickname].score += data.diamonds;
+      if (data.avatar) giftStats[data.nickname].avatar = data.avatar;
+      updateLeaderboards();
+      printQueue.push(data);
+      processQueue();
+    });
+    socket.on('tiktok-like', function(data) { handleLikes(data.nickname, data.avatar, data.count); });
+    socket.on('tiktok-chat', function(data) { spawnChatBubble(data.nickname, data.avatar, data.text); });
+  }
+
+  function testGift(diamonds) {
+    const names = new Array('Olena_UA', 'Max_Play', 'Katia_Star', 'Taras_Pro');
+    const nick = names.at(Math.floor(Math.random() * names.length));
+    const data = {
+      nickname: nick,
       avatar: '',
       giftName: diamonds >= 100 ? 'Корона VIP' : (diamonds >= 30 ? 'Пончик' : 'Троянда'),
-      count: 1,
-      diamonds: diamonds
-    });
+      diamonds: diamonds,
+      type: 'gift'
+    };
+    if (!giftStats[nick]) giftStats[nick] = { nickname: nick, avatar: '', score: 0 };
+    giftStats[nick].score += diamonds;
+    updateLeaderboards();
+    printQueue.push(data);
     processQueue();
   }
 
+  function testLike() {
+    const names = new Array('Sofi_Love', 'Dima_Top', 'Vika_22');
+    const nick = names.at(Math.floor(Math.random() * names.length));
+    handleLikes(nick, '', 25);
+  }
+
+  function testChat() {
+    spawnChatBubble('Andriy_UA', '', 'Крутий стрім! Хочу чек на екран 🔥');
+  }
+
+  function refreshFanPositions() {
+    const total = stackCards.length;
+    stackCards.forEach(function(card, idx) {
+      const offsetFromCenter = idx - (total - 1) / 2;
+      const angle = offsetFromCenter * 4.2;
+      const shiftX = offsetFromCenter * 5;
+      const shiftY = Math.abs(offsetFromCenter) * 1.5;
+      card.style.zIndex = 10 + idx;
+      card.style.transform = 'translate(' + shiftX + 'px, ' + shiftY + 'px) rotate(' + angle + 'deg)';
+    });
+    document.getElementById('stackCounter').innerText = total;
+  }
+
+  function burnStackAndRewardChampion() {
+    flareFire();
+    const oldCards = stackCards.slice();
+    stackCards = new Array();
+    document.getElementById('stackCounter').innerText = '0';
+
+    oldCards.forEach(function(card, idx) {
+      setTimeout(function() {
+        card.classList.add('burn-to-ash');
+        setTimeout(function() { card.remove(); }, 950);
+      }, idx * 70);
+    });
+
+    const topGifts = Object.values(giftStats).sort(function(a, b) { return b.score - a.score; });
+    const champ = topGifts.length > 0 ? topGifts.at(0) : { nickname: 'Чемпіон Ефіру', avatar: '' };
+
+    setTimeout(function() {
+      printQueue.unshift({
+        nickname: champ.nickname,
+        avatar: champ.avatar,
+        giftName: 'ЧЕМПІОН СТОПКИ 🏆',
+        diamonds: 999,
+        type: 'champion'
+      });
+      isPrinting = false;
+      processQueue();
+    }, 900);
+  }
+
   function processQueue() {
-    if (isPrinting || queue.length === 0) return;
+    if (isPrinting || printQueue.length === 0) return;
     isPrinting = true;
-
-    const item = queue.shift();
-    const area = document.getElementById('paperArea');
+const item = printQueue.shift();
+    const slot = document.getElementById('activeSlot');
+    const deck = document.getElementById('stackDeck');
     const carriage = document.getElementById('printCarriage');
-
-    const oldSheet = area.querySelector('.paper-sheet');
-    if (oldSheet) {
-      oldSheet.classList.add('drop-fire');
-      setTimeout(function() { oldSheet.remove(); }, 950);
-    }
+    const isChamp = item.type === 'champion';
 
     let tierClass = 'tier-basic';
     let stampHtml = '';
-    if (item.diamonds >= 100) {
+    if (isChamp) {
+      tierClass = 'tier-champ';
+      stampHtml = '<div class="vip-stamp">ЧЕМПІОН</div>';
+    } else if (item.diamonds >= 100) {
       tierClass = 'tier-vip';
       stampHtml = '<div class="vip-stamp">ЛЕГЕНДА VIP</div>';
     } else if (item.diamonds >= 30) {
@@ -596,37 +739,23 @@ osc.frequency.setValueAtTime(180, ctx.currentTime);
       stampHtml = '<div class="vip-stamp" style="border-color:#0284c7;color:#0284c7;">VIP ДРУК</div>';
     }
 
-    const firstLetter = (item.nickname || 'U').charAt(0).toUpperCase();
-   const avatarHtml = item.avatar
-      ? '<img class="sheet-avatar" src="' + item.avatar + '" alt="avatar">'
-      : '<div class="sheet-avatar-letter">' + firstLetter + '</div>';
-
     const sheet = document.createElement('div');
-    sheet.className = 'paper-sheet ' + tierClass;
+    sheet.className = 'paper-sheet printing-now ' + tierClass;
     sheet.innerHTML =
-      '<div class="art-frame">' +
-        '<div class="print-reveal">' +
-          '<div class="avatar-nest">' +
-            '<div class="deco-top">🌺🌸🌺</div>' +
-            '<div class="deco-left">🌿</div>' +
-            avatarHtml +
-            '<div class="deco-right">🌸</div>' +
-          '</div>' +
-          stampHtml +
-          '<div class="thank-row"><span class="thank-script">Дякую!</span> ❤️ <span class="viewer-handle">@' + item.nickname + '</span> ❤️</div>' +
-          '<div class="gift-info-line">' + item.giftName + ' (' + item.diamonds + ' 💎)</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="bottom-slogan">✨ Підписуйтесь на @' + item.nickname + ' — справжня легенда! ✨</div>';
+      '<div class="art-frame"><div class="print-reveal">' +
+        '<div class="avatar-nest"><div class="deco-top">🌺👑🌺</div>' + makeAvaHtml(item.avatar, item.nickname, 'sheet-avatar') + '</div>' +
+        stampHtml +
+        '<div class="thank-row"><span class="thank-script">Дякую!</span> @' + item.nickname + '</div>' +
+        '<div class="gift-info-line">' + item.giftName + (isChamp ? '' : ' (' + item.diamonds + ' 💎)') + '</div>' +
+      '</div></div>' +
+      '<div class="bottom-slogan">✨ Підписуйтесь на @' + item.nickname + ' ✨</div>';
 
-    area.appendChild(sheet);
+    slot.appendChild(sheet);
     carriage.classList.add('active');
-    playPlotterSound();
+    playPlotterSound(isChamp);
 
     requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        sheet.classList.add('printed');
-      });
+      requestAnimationFrame(function() { sheet.classList.add('printed'); });
     });
 
     totalPrinted++;
@@ -634,11 +763,22 @@ osc.frequency.setValueAtTime(180, ctx.currentTime);
 
     setTimeout(function() {
       carriage.classList.remove('active');
-      isPrinting = false;
-      processQueue();
-    }, 2800);
+      sheet.classList.remove('printing-now', 'printed');
+      sheet.classList.add('stacked-card');
+      deck.appendChild(sheet);
+      stackCards.push(sheet);
+      refreshFanPositions();
+
+      if (stackCards.length >= 10) {
+        setTimeout(function() { burnStackAndRewardChampion(); }, 700);
+      } else {
+        isPrinting = false;
+        processQueue();
+      }
+    }, 2000);
   }
- if ('serviceWorker' in navigator) {
+
+  if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
 </script>
